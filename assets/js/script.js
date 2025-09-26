@@ -112,11 +112,38 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Get form data
             const formData = new FormData(this);
-            const name = formData.get('name');
-            const email = formData.get('email');
-            const phone = formData.get('phone');
-            const interest = formData.get('interest');
-            const message = formData.get('message');
+            const name = window.SecurityManager.sanitizeInput(formData.get('name'), 'name');
+            const email = window.SecurityManager.sanitizeInput(formData.get('email'), 'email');
+            const phone = window.SecurityManager.sanitizeInput(formData.get('phone'), 'phone');
+            const interest = window.SecurityManager.sanitizeInput(formData.get('interest'), 'text');
+            const message = window.SecurityManager.sanitizeInput(formData.get('message'), 'message');
+            
+            // Validar inputs
+            const nameValidation = window.SecurityManager.validateInput(name, 'name');
+            const emailValidation = window.SecurityManager.validateInput(email, 'email');
+            const phoneValidation = window.SecurityManager.validateInput(phone, 'phone');
+            
+            if (!nameValidation.isValid) {
+                showNotification('Nome inválido: ' + nameValidation.errors.join(', '), 'error');
+                return;
+            }
+            
+            if (!emailValidation.isValid) {
+                showNotification('Email inválido: ' + emailValidation.errors.join(', '), 'error');
+                return;
+            }
+            
+            if (!phoneValidation.isValid) {
+                showNotification('Telefone inválido: ' + phoneValidation.errors.join(', '), 'error');
+                return;
+            }
+            
+            // Verificar rate limiting
+            const clientId = window.location.hostname + '_contact';
+            if (window.SecurityManager.isRateLimited(clientId, 3, 5 * 60 * 1000)) {
+                showNotification('Muitas tentativas de envio. Tente novamente em 5 minutos.', 'error');
+                return;
+            }
             
             // Basic validation
             if (!name || !email || !interest || !message) {
@@ -373,8 +400,35 @@ document.addEventListener('DOMContentLoaded', function() {
         adminLoginForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             
-            const username = document.getElementById('adminUsername').value;
+            // Sanitizar inputs
+            const username = window.SecurityManager.sanitizeInput(document.getElementById('adminUsername').value, 'name');
             const password = document.getElementById('adminPassword').value;
+            
+            // Validar inputs
+            const usernameValidation = window.SecurityManager.validateInput(username, 'name');
+            if (!usernameValidation.isValid) {
+                showNotification('Usuário inválido: ' + usernameValidation.errors.join(', '), 'error');
+                return;
+            }
+            
+            // Verificar rate limiting
+            const clientId = window.location.hostname + '_' + username;
+            if (window.SecurityManager.isRateLimited(clientId, 5, 15 * 60 * 1000)) {
+                showNotification('Muitas tentativas de login. Tente novamente em 15 minutos.', 'error');
+                return;
+            }
+            
+            // Verificar se conta está bloqueada
+            if (window.SecurityManager.isAccountLocked(clientId)) {
+                showNotification('Conta temporariamente bloqueada. Tente novamente em 15 minutos.', 'error');
+                return;
+            }
+            
+            // Registrar tentativa de login
+            const attempts = window.SecurityManager.trackLoginAttempt(clientId);
+            if (attempts > 3) {
+                showNotification(`Tentativa ${attempts} de 5. Conta será bloqueada após 5 tentativas.`, 'warning');
+            }
             
             // Wait for Firebase to be ready
             const checkFirebase = setInterval(async () => {
@@ -403,8 +457,16 @@ document.addEventListener('DOMContentLoaded', function() {
                             window.location.href = 'admin/admin.html';
                         }, 500);
                         
+                        // Log de segurança
+                        window.SecurityManager.logSecurityEvent('login_success', { username: username });
                         showNotification('Login realizado com sucesso!', 'success');
                     } catch (firebaseError) {
+                        // Log de tentativa de login falhada
+                        window.SecurityManager.logSecurityEvent('login_failed', { 
+                            username: username, 
+                            error: firebaseError.message 
+                        });
+                        
                         // Fallback to simple authentication
                         if (username === 'admin' && password === 'nhuresom2024') {
                             // Store authentication
@@ -421,8 +483,12 @@ document.addEventListener('DOMContentLoaded', function() {
                                 window.location.href = 'admin/admin.html';
                             }, 500);
                             
+                            // Log de login bem-sucedido
+                            window.SecurityManager.logSecurityEvent('login_success_fallback', { username: username });
                             showNotification('Login realizado com sucesso!', 'success');
                         } else {
+                            // Log de tentativa de login falhada
+                            window.SecurityManager.logSecurityEvent('login_failed_fallback', { username: username });
                             showNotification('Usuário ou senha incorretos!', 'error');
                         }
                     }
