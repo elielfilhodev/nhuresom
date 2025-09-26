@@ -1,0 +1,34 @@
+{
+  "name": "nhuresom-website",
+  "version": "1.0.0",
+  "description": "Website profissional para empresa de violinos Nhuresom",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 3000 -o",
+    "dev": "npx live-server --port=3000 --open=/index.html",
+    "build": "echo 'Build process not implemented yet'",
+    "test": "echo 'Tests not implemented yet'"
+  },
+  "keywords": [
+    "violin",
+    "music",
+    "website",
+    "bootstrap",
+    "firebase",
+    "admin-panel"
+  ],
+  "author": "Nhuresom Team",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhuresom/website.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nhuresom/website/issues"
+  },
+  "homepage": "https://nhuresom.com"
+}

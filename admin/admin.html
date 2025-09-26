@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Nhuresom</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #8B4513;
+            --primary-light: #A0522D;
+            --primary-dark: #654321;
+            --sidebar-bg: #2c3e50;
+            --sidebar-hover: #34495e;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .sidebar {
+            background: var(--sidebar-bg);
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar .nav-link {
+            color: #b8c5d1;
+            padding: 12px 20px;
+            border-radius: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: var(--sidebar-hover);
+            color: var(--primary-color);
+        }
+        
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        
+        .card-header {
+            background: var(--primary-color);
+            color: white;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .btn-primary {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+        }
+        
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            color: var(--primary-color) !important;
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            border-radius: 15px;
+        }
+        
+        .stats-card .card-body {
+            padding: 2rem;
+        }
+        
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(139, 69, 19, 0.1);
+        }
+        
+        .image-preview {
+            max-width: 100px;
+            max-height: 100px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            border-top: none;
+            font-weight: 600;
+        }
+        
+        .alert {
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="p-3">
+            <h4 class="text-white mb-4">
+                <i class="fas fa-music me-2"></i>Nhuresom Admin
+            </h4>
+        </div>
+        
+        <ul class="nav flex-column">
+            <li class="nav-item">
+                <a class="nav-link active" href="#dashboard" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#gallery" data-section="gallery">
+                    <i class="fas fa-images"></i>Galeria
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#products" data-section="products">
+                    <i class="fas fa-music"></i>Produtos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#team" data-section="team">
+                    <i class="fas fa-users"></i>Equipe
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#testimonials" data-section="testimonials">
+                    <i class="fas fa-quote-left"></i>Depoimentos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#settings" data-section="settings">
+                    <i class="fas fa-cog"></i>Configurações
+                </a>
+            </li>
+            <li class="nav-item mt-4">
+                <a class="nav-link" href="../index.html">
+                    <i class="fas fa-home"></i>Voltar ao Site
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>Sair
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white mb-4">
+            <div class="container-fluid">
+                <button class="btn btn-outline-primary d-md-none" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <span class="navbar-brand mb-0 h1">Painel Administrativo</span>
+                <div class="navbar-nav ms-auto">
+                    <span class="navbar-text">
+                        <i class="fas fa-user-circle me-1"></i>Administrador
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="content-section">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-images fa-2x mb-3"></i>
+                            <div class="stats-number" id="totalImages">0</div>
+                            <div>Imagens na Galeria</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-music fa-2x mb-3"></i>
+                            <div class="stats-number" id="totalProducts">3</div>
+                            <div>Produtos</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users fa-2x mb-3"></i>
+                            <div class="stats-number" id="totalTeam">3</div>
+                            <div>Membros da Equipe</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stats-card">
+                        <div class="card-body text-center">
+                            <i class="fas fa-quote-left fa-2x mb-3"></i>
+                            <div class="stats-number" id="totalTestimonials">3</div>
+                            <div>Depoimentos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">
+                                <i class="fas fa-chart-bar me-2"></i>Visão Geral
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p>Bem-vindo ao painel administrativo da Nhuresom. Aqui você pode gerenciar todo o conteúdo do site.</p>
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Use o menu lateral para navegar entre as diferentes seções de gerenciamento.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gallery Section -->
+        <div id="gallery-section" class="content-section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-images me-2"></i>Gerenciar Galeria
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Adicionar Nova Imagem</h6>
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">Arraste e solte uma imagem aqui ou clique para selecionar</p>
+                                <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                            </div>
+                            <div class="mt-3">
+                                <button class="btn btn-primary" id="uploadBtn" disabled>
+                                    <i class="fas fa-upload me-2"></i>Upload
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Preview</h6>
+                            <div id="imagePreview" class="text-center">
+                                <p class="text-muted">Nenhuma imagem selecionada</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6>Imagens da Galeria</h6>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Preview</th>
+                                    <th>Nome</th>
+                                    <th>Tamanho</th>
+                                    <th>Data</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="galleryTable">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Nenhuma imagem carregada</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div id="products-section" class="content-section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-music me-2"></i>Gerenciar Produtos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6>Nhuresom Master</h6>
+                                    <p class="text-muted small">Violino premium para profissionais</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6>Nhuresom Classic</h6>
+                                    <p class="text-muted small">Equilíbrio entre qualidade e preço</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6>Nhuresom Student</h6>
+                                    <p class="text-muted small">Ideal para estudantes</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div id="team-section" class="content-section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-users me-2"></i>Gerenciar Equipe
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-user-circle fa-3x text-primary"></i>
+                                    </div>
+                                    <h6>Antonio Nhuresom</h6>
+                                    <p class="text-muted small">Fundador & Mestre Luthier</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-user-circle fa-3x text-primary"></i>
+                                    </div>
+                                    <h6>Maria Silva</h6>
+                                    <p class="text-muted small">Especialista em Acabamento</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-body text-center">
+                                    <div class="mb-3">
+                                        <i class="fas fa-user-circle fa-3x text-primary"></i>
+                                    </div>
+                                    <h6>Carlos Mendes</h6>
+                                    <p class="text-muted small">Especialista em Som</p>
+                                    <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Testimonials Section -->
+        <div id="testimonials-section" class="content-section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-quote-left me-2"></i>Gerenciar Depoimentos
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>Cargo</th>
+                                    <th>Depoimento</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>João Santos</td>
+                                    <td>Violinista da Orquestra Sinfônica</td>
+                                    <td>O violino Nhuresom Master superou todas as minhas expectativas...</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                        <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Ana Costa</td>
+                                    <td>Professora de Violino</td>
+                                    <td>Como professora de música, sempre recomendo os violinos Nhuresom...</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                        <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>Pedro Oliveira</td>
+                                    <td>Músico Profissional</td>
+                                    <td>A atenção aos detalhes e o cuidado artesanal da Nhuresom...</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary">Editar</button>
+                                        <button class="btn btn-sm btn-outline-danger">Excluir</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="content-section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cog me-2"></i>Configurações
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Informações da Empresa</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Nome da Empresa</label>
+                                    <input type="text" class="form-control" value="Nhuresom">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email de Contato</label>
+                                    <input type="email" class="form-control" value="contato@nhuresom.com.br">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Telefone</label>
+                                    <input type="tel" class="form-control" value="(11) 1234-5678">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Configurações do Site</h6>
+                                <div class="mb-3">
+                                    <label class="form-label">Título do Site</label>
+                                    <input type="text" class="form-control" value="Nhuresom - Violinos de Excelência">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Descrição</label>
+                                    <textarea class="form-control" rows="3">Violinos de excelência para músicos que buscam a perfeição.</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Salvar Configurações
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getAuth, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            authDomain: "nhuresom-admin.firebaseapp.com",
+            projectId: "nhuresom-admin",
+            storageBucket: "nhuresom-admin.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdefghijklmnopqrstuv"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const storage = getStorage(app);
+
+        // Make Firebase available globally
+        window.firebase = { 
+            app, 
+            db, 
+            auth, 
+            storage, 
+            collection, 
+            addDoc, 
+            getDocs, 
+            updateDoc, 
+            deleteDoc, 
+            doc, 
+            query, 
+            orderBy,
+            signInWithEmailAndPassword,
+            signOut,
+            ref,
+            uploadBytes,
+            getDownloadURL,
+            deleteObject
+        };
+    </script>
+    
+    <script>
+        // Wait for Firebase to load
+        let firebaseReady = false;
+        const checkFirebase = setInterval(() => {
+            if (window.firebase) {
+                firebaseReady = true;
+                clearInterval(checkFirebase);
+                initializeAdmin();
+            }
+        }, 100);
+
+        function initializeAdmin() {
+            // Check authentication
+            if (!localStorage.getItem('adminLoggedIn')) {
+                window.location.href = '../index.html';
+            }
+
+        // Sidebar navigation
+        document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link[data-section]').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Hide all sections
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected section
+                const sectionId = this.getAttribute('data-section') + '-section';
+                document.getElementById(sectionId).style.display = 'block';
+            });
+        });
+
+        // Sidebar toggle for mobile
+        document.getElementById('sidebarToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('adminLoggedIn');
+            window.location.href = 'index.html';
+        });
+
+        // Image upload functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const imageUpload = document.getElementById('imageUpload');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        uploadArea.addEventListener('click', () => imageUpload.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `
+                        <img src="${e.target.result}" class="image-preview" alt="Preview">
+                        <p class="mt-2 small text-muted">${file.name}</p>
+                    `;
+                    uploadBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Por favor, selecione apenas arquivos de imagem.');
+            }
+        }
+
+        uploadBtn.addEventListener('click', function() {
+            // Simulate upload
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Enviando...';
+            this.disabled = true;
+            
+            setTimeout(() => {
+                alert('Imagem enviada com sucesso!');
+                this.innerHTML = '<i class="fas fa-upload me-2"></i>Upload';
+                this.disabled = true;
+                imagePreview.innerHTML = '<p class="text-muted">Nenhuma imagem selecionada</p>';
+                imageUpload.value = '';
+            }, 2000);
+        });
+
+        // Update stats
+        function updateStats() {
+            // Simulate loading stats
+            document.getElementById('totalImages').textContent = '6';
+            document.getElementById('totalProducts').textContent = '3';
+            document.getElementById('totalTeam').textContent = '3';
+            document.getElementById('totalTestimonials').textContent = '3';
+        }
+
+        // Firebase Functions
+        async function loadGalleryImages() {
+            try {
+                const galleryRef = window.firebase.collection(window.firebase.db, 'gallery');
+                const snapshot = await window.firebase.getDocs(galleryRef);
+                const images = [];
+                snapshot.forEach((doc) => {
+                    images.push({ id: doc.id, ...doc.data() });
+                });
+                updateGalleryTable(images);
+                return images;
+            } catch (error) {
+                console.error('Error loading gallery images:', error);
+                return [];
+            }
+        }
+
+        async function uploadImageToFirebase(file) {
+            try {
+                const storageRef = window.firebase.ref(window.firebase.storage, `gallery/${Date.now()}_${file.name}`);
+                const snapshot = await window.firebase.uploadBytes(storageRef, file);
+                const downloadURL = await window.firebase.getDownloadURL(snapshot.ref);
+                
+                // Save to Firestore
+                const docRef = await window.firebase.addDoc(window.firebase.collection(window.firebase.db, 'gallery'), {
+                    name: file.name,
+                    url: downloadURL,
+                    size: file.size,
+                    uploadedAt: new Date(),
+                    type: file.type
+                });
+                
+                return { id: docRef.id, url: downloadURL, name: file.name };
+            } catch (error) {
+                console.error('Error uploading image:', error);
+                throw error;
+            }
+        }
+
+        async function deleteImageFromFirebase(imageId, imageUrl) {
+            try {
+                // Delete from Firestore
+                await window.firebase.deleteDoc(window.firebase.doc(window.firebase.db, 'gallery', imageId));
+                
+                // Delete from Storage
+                const imageRef = window.firebase.ref(window.firebase.storage, imageUrl);
+                await window.firebase.deleteObject(imageRef);
+                
+                return true;
+            } catch (error) {
+                console.error('Error deleting image:', error);
+                throw error;
+            }
+        }
+
+        function updateGalleryTable(images) {
+            const tbody = document.getElementById('galleryTable');
+            if (images.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Nenhuma imagem carregada</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = images.map(image => `
+                <tr>
+                    <td><img src="${image.url}" class="image-preview" alt="${image.name}"></td>
+                    <td>${image.name}</td>
+                    <td>${(image.size / 1024).toFixed(1)} KB</td>
+                    <td>${new Date(image.uploadedAt.seconds * 1000).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteImage('${image.id}', '${image.url}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function deleteImage(imageId, imageUrl) {
+            if (confirm('Tem certeza que deseja excluir esta imagem?')) {
+                try {
+                    await deleteImageFromFirebase(imageId, imageUrl);
+                    await loadGalleryImages();
+                    showNotification('Imagem excluída com sucesso!', 'success');
+                } catch (error) {
+                    showNotification('Erro ao excluir imagem!', 'error');
+                }
+            }
+        }
+
+        // Enhanced image upload functionality
+        let selectedFile = null;
+
+        uploadArea.addEventListener('click', () => imageUpload.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleImageUpload(files[0]);
+            }
+        });
+
+        imageUpload.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleImageUpload(e.target.files[0]);
+            }
+        });
+
+        function handleImageUpload(file) {
+            if (file.type.startsWith('image/')) {
+                selectedFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imagePreview.innerHTML = `
+                        <img src="${e.target.result}" class="image-preview" alt="Preview">
+                        <p class="mt-2 small text-muted">${file.name}</p>
+                    `;
+                    uploadBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Por favor, selecione apenas arquivos de imagem.');
+            }
+        }
+
+        uploadBtn.addEventListener('click', async function() {
+            if (!selectedFile) return;
+            
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Enviando...';
+            this.disabled = true;
+            
+            try {
+                await uploadImageToFirebase(selectedFile);
+                showNotification('Imagem enviada com sucesso!', 'success');
+                
+                // Reset form
+                this.innerHTML = '<i class="fas fa-upload me-2"></i>Upload';
+                this.disabled = true;
+                imagePreview.innerHTML = '<p class="text-muted">Nenhuma imagem selecionada</p>';
+                imageUpload.value = '';
+                selectedFile = null;
+                
+                // Reload gallery
+                await loadGalleryImages();
+            } catch (error) {
+                showNotification('Erro ao enviar imagem!', 'error');
+                this.innerHTML = '<i class="fas fa-upload me-2"></i>Upload';
+                this.disabled = false;
+            }
+        });
+
+        // Load data when gallery section is shown
+        document.querySelectorAll('.nav-link[data-section]').forEach(link => {
+            link.addEventListener('click', async function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all links
+                document.querySelectorAll('.nav-link[data-section]').forEach(l => l.classList.remove('active'));
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Hide all sections
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+                
+                // Show selected section
+                const sectionId = this.getAttribute('data-section') + '-section';
+                document.getElementById(sectionId).style.display = 'block';
+                
+                // Load data for specific sections
+                if (this.getAttribute('data-section') === 'gallery') {
+                    await loadGalleryImages();
+                }
+            });
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', async function(e) {
+            e.preventDefault();
+            try {
+                await window.firebase.signOut(window.firebase.auth);
+                localStorage.removeItem('adminLoggedIn');
+                window.location.href = '../index.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+                localStorage.removeItem('adminLoggedIn');
+                window.location.href = '../index.html';
+            }
+        });
+
+        // Update stats
+        async function updateStats() {
+            try {
+                const images = await loadGalleryImages();
+                document.getElementById('totalImages').textContent = images.length;
+                document.getElementById('totalProducts').textContent = '3';
+                document.getElementById('totalTeam').textContent = '3';
+                document.getElementById('totalTestimonials').textContent = '3';
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Notification function
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Initialize
+        updateStats();
+        }
+    </script>
+</body>
+</html>
